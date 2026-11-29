@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Your Name — Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============ EDIT ME ============
+     Your details are in the CONFIG object in the <script> at the bottom.
+     Put your photo at assets/me.png (a cut-out PNG with a transparent background works best). */
+  :root{
+    --bg:#0b0b0f;
+    --bg-2:#17181f;
+    --ink:#ecebe7;
+    --muted:#8b8a93;
+    --line:rgba(255,255,255,.08);
+    --accent:#ff4d1a;
+    --accent-2:#ff8a3d;
+    --red:#e0261b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body.loading{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- Loader ---------- */
+  #loader{position:fixed;inset:0;z-index:100;background:#050507;display:grid;place-items:center;transition:opacity .9s ease, visibility .9s}
+  #loader.done{opacity:0;visibility:hidden}
+  #loader .streak{position:absolute;left:10%;right:10%;top:50%;height:2px;transform:translateY(-36px) rotate(-3deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) 30%,rgba(255,255,255,.35) 55%,transparent);filter:blur(1.5px);opacity:.7}
+  .ring{position:relative;width:76px;height:76px;display:grid;place-items:center}
+  .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:2}
+  .ring .track{stroke:rgba(255,77,26,.18)}
+  .ring .prog{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:226;filter:drop-shadow(0 0 6px var(--accent))}
+  .ring .num{font-family:"JetBrains Mono",monospace;font-size:13px;color:#cfcfd4;letter-spacing:.05em}
+  .ring .spark{position:absolute;top:-9px;left:50%;width:14px;height:14px;transform:translateX(-50%);
+    background:radial-gradient(circle,#ffd2a1 0 20%,var(--accent) 45%,transparent 70%);border-radius:50%;filter:blur(.5px);animation:flick .18s infinite alternate}
+  @keyframes flick{to{transform:translateX(-50%) scale(1.25);opacity:.75}}
+
+  /* ---------- Nav ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(16px,4vw,48px);
+    font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;mix-blend-mode:difference}
+  nav .links{display:flex;gap:clamp(14px,3vw,32px)}
+  nav a{opacity:.8;transition:opacity .2s}
+  nav a:hover{opacity:1}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;height:100vh;min-height:560px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 10%, #2a2b36 0%, var(--bg-2) 45%, var(--bg) 100%)}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:3}
+  .title{position:absolute;left:0;right:0;top:20%;text-align:center;z-index:1;pointer-events:none;
+    font-family:Anton,Impact,sans-serif;font-size:clamp(84px,19vw,330px);line-height:.85;letter-spacing:.01em;white-space:nowrap}
+  .title span{display:block;position:relative}
+  .title .dots-t,.title .real-t{-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity 1.1s ease}
+  .title .dots-t{background-image:linear-gradient(180deg,#d9cbb3 0%,#a79a86 45%,rgba(120,112,100,.15) 85%)}
+  .title .real-t{position:absolute;inset:0;opacity:0;background-image:linear-gradient(180deg,#ff3b22 0%,#c8170f 50%,rgba(120,10,8,.1) 90%)}
+  body.revealed .title .dots-t{opacity:0}
+  body.revealed .title .real-t{opacity:1}
+  .title .glint{position:absolute;left:12%;right:12%;top:52%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);filter:blur(1px)}
+
+  #stage{position:absolute;inset:0;z-index:2;display:block;filter:drop-shadow(0 0 6px rgba(255,80,20,.35))}
+  body.revealed #stage{filter:none}
+  .hero-meta{position:absolute;z-index:4;bottom:28px;left:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);
+    display:flex;justify-content:space-between;align-items:flex-end;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .hero-meta .name{color:var(--ink)}
+  .pill{position:absolute;z-index:5;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(15,15,20,.55);backdrop-filter:blur(8px);
+    color:#e8e8ea;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:border-color .25s, transform .25s}
+  .pill:hover{border-color:var(--accent);transform:translateX(-50%) translateY(-2px)}
+  .pill .ic{width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;position:relative}
+  .pill .ic::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--accent)}
+  .hint{position:absolute;z-index:5;top:50%;right:clamp(16px,4vw,48px);transform:translateY(-50%);writing-mode:vertical-rl;
+    font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- Sections ---------- */
+  section.block{padding:clamp(80px,12vw,160px) clamp(16px,6vw,96px);border-top:1px solid var(--line);position:relative}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:28px;display:flex;gap:12px;align-items:center}
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+  .about p.lead{font-size:clamp(24px,3.4vw,46px);line-height:1.18;font-weight:500;max-width:22ch;letter-spacing:-.01em}
+  .about p.lead em{font-style:normal;color:var(--accent-2)}
+  .about .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;margin-top:64px}
+  .stat b{display:block;font-family:Anton,sans-serif;font-size:clamp(44px,6vw,72px);font-weight:400;line-height:1}
+  .stat span{color:var(--muted);font-size:14px}
+
+  .skills{display:flex;flex-wrap:wrap;gap:10px;margin-top:48px}
+  .skills li{list-style:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#c9c8cf;transition:border-color .2s,color .2s}
+  .skills li:hover{border-color:var(--accent);color:#fff}
+
+  .projects .list{border-top:1px solid var(--line)}
+  .proj{display:grid;grid-template-columns:60px 1fr auto;gap:24px;align-items:center;padding:32px 0;border-bottom:1px solid var(--line);position:relative;transition:padding .35s ease}
+  .proj:hover{padding-left:16px}
+  .proj .n{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:12px}
+  .proj h3{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(30px,5vw,64px);line-height:1;letter-spacing:.01em;transition:color .3s}
+  .proj:hover h3{color:var(--accent)}
+  .proj p{color:var(--muted);font-size:14px;margin-top:8px;max-width:60ch}
+  .proj .tag{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;text-align:right}
+  @media (max-width:640px){.proj{grid-template-columns:1fr}.proj .tag{text-align:left}.proj .n{display:none}.hint{display:none}}
+
+  .contact{text-align:center}
+  .contact h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(56px,13vw,200px);line-height:.9;
+    background:linear-gradient(180deg,#fff,#6b6a72);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .contact .mail{display:inline-block;margin-top:36px;font-size:clamp(16px,2.2vw,24px);border-bottom:1px solid var(--accent);padding-bottom:4px;transition:color .2s}
+  .contact .mail:hover{color:var(--accent)}
+  .socials{display:flex;justify-content:center;gap:28px;margin-top:40px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .socials a:hover{color:var(--ink)}
+  footer{padding:28px clamp(16px,4vw,48px);display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+
+  .rv{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s ease}
+  .rv.in{opacity:1;transform:none}
+
+  #drop{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(255,77,26,.12);border:2px dashed var(--accent);
+    font-family:"JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+  body.dragging #drop{display:grid}
+</style>
+</head>
+<body class="loading">
+
+<div id="loader">
+  <div class="streak"></div>
+  <div class="ring">
+    <div class="spark"></div>
+    <svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="36"/><circle class="prog" cx="38" cy="38" r="36"/></svg>
+    <div class="num" id="count">0</div>
+  </div>
+</div>
+<div id="drop">Drop your photo to turn it into dots</div>
+
+<nav>
+  <a href="#top" class="brand" data-name>Your Name</a>
+  <div class="links"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <h1 class="title"><span><span class="dots-t" data-title>DEVELOPER</span><span class="real-t" data-title aria-hidden="true">DEVELOPER</span></span><i class="glint"></i></h1>
+  <canvas id="stage"></canvas>
+  <button class="pill" id="toggle"><span class="ic"></span><span id="toggleLabel">Reveal</span></button>
+  <div class="hint">Move your cursor through the dots</div>
+  <div class="hero-meta">
+    <div><div class="name" data-name>Your Name</div><div data-role>Full-stack developer</div></div>
+    <div style="text-align:right"><div data-location>Based in India</div><div>Scroll ↓</div></div>
+  </div>
+</header>
+
+<section class="block about" id="about">
+  <div class="eyebrow rv">About</div>
+  <p class="lead rv">I design and build <em>fast, thoughtful</em> web experiences, from pixel-perfect interfaces to the systems behind them.</p>
+  <ul class="skills rv" id="skills"></ul>
+  <div class="grid">
+    <div class="stat rv"><b>3+</b><span>Years building for the web</span></div>
+    <div class="stat rv"><b>25+</b><span>Projects shipped</span></div>
+    <div class="stat rv"><b>100%</b><span>Curiosity, every day</span></div>
+  </div>
+</section>
+
+<section class="block projects" id="work">
+  <div class="eyebrow rv">Selected work</div>
+  <div class="list" id="projects"></div>
+</section>
+
+<section class="block contact" id="contact">
+  <div class="eyebrow rv" style="justify-content:center">Contact</div>
+  <h2 class="rv">Let's build<br/>something.</h2>
+  <a class="mail rv" id="mail" href="mailto:hello@example.com">hello@example.com</a>
+  <div class="socials rv" id="socials"></div>
+</section>
+
+<footer><span>© <span id="yr"></span> <span data-name>Your Name</span></span><span>Designed &amp; built with care</span></footer>
+
+<script>
+/* =================== EDIT YOUR DETAILS HERE =================== */
+const CONFIG = {
+  name: "Your Name",
+  role: "Full-stack developer",
+  location: "Based in India",
+  title: "DEVELOPER",          // big word behind your portrait
+  photo: "assets/me.png",      // cut-out PNG with transparent background works best
+  email: "hello@example.com",
+  skills: ["JavaScript","TypeScript","React","Next.js","Node.js","Python","PostgreSQL","Tailwind","Figma","Git"],
+  projects: [
+    { title: "Project One",   desc: "Short line on what it does and the impact it had.", tag: "Web app · 2026", url: "#" },
+    { title: "Project Two",   desc: "Short line on what it does and the impact it had.", tag: "Mobile · 2025",  url: "#" },
+    { title: "Project Three", desc: "Short line on what it does and the impact it had.", tag: "Open source",   url: "#" },
+    { title: "Project Four",  desc: "Short line on what it does and the impact it had.", tag: "Design system", url: "#" },
+  ],
+  socials: [ ["GitHub","https://github.com/"], ["LinkedIn","https://linkedin.com/"], ["Instagram","https://instagram.com/"] ],
+};
+/* ============================================================== */
+
+// ---- fill content ----
+document.querySelectorAll("[data-name]").forEach(e=>e.textContent=CONFIG.name);
+document.querySelectorAll("[data-role]").forEach(e=>e.textContent=CONFIG.role);
+document.querySelectorAll("[data-location]").forEach(e=>e.textContent=CONFIG.location);
+document.querySelectorAll("[data-title]").forEach(e=>e.textContent=CONFIG.title);
+document.title = `${CONFIG.name} — ${CONFIG.role}`;
+document.getElementById("yr").textContent = new Date().getFullYear();
+const mail=document.getElementById("mail"); mail.href="mailto:"+CONFIG.email; mail.textContent=CONFIG.email;
+document.getElementById("skills").innerHTML = CONFIG.skills.map(s=>`<li>${s}</li>`).join("");
+document.getElementById("projects").innerHTML = CONFIG.projects.map((p,i)=>`
+  <a class="proj rv" href="${p.url}"><span class="n">0${i+1}</span><div><h3>${p.title}</h3><p>${p.desc}</p></div><span class="tag">${p.tag} ↗</span></a>`).join("");
+document.getElementById("socials").innerHTML = CONFIG.socials.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
+
+// ---- particle portrait ----
+const canvas=document.getElementById("stage"), ctx=canvas.getContext("2d");
+const hero=document.querySelector(".hero");
+let W=0,H=0,DPR=1, particles=[], srcImg=null, imgRect={x:0,y:0,w:0,h:0};
+let mouse={x:-9999,y:-9999}, revealed=false, reveal=0 /*0..1 wipe*/, intro=0;
+
+function fallbackPortrait(){
+  // Stylised silhouette used until assets/me.png exists (or a photo is dropped on the page)
+  const c=document.createElement("canvas"); c.width=600; c.height=760; const g=c.getContext("2d");
+  const shade=(x,y,r,a,b)=>{const gr=g.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);return gr};
+  g.fillStyle=shade(300,760,420,"#d9d9d9","#3a3a3a");
+  g.beginPath(); g.moveTo(40,760); g.bezierCurveTo(50,600,150,545,240,520); g.lineTo(360,520); g.bezierCurveTo(450,545,550,600,560,760); g.fill();
+  g.fillStyle="#2a2a2a"; g.beginPath(); g.moveTo(255,520); g.lineTo(300,620); g.lineTo(345,520); g.fill();
+  g.fillStyle=shade(300,470,80,"#cfcfcf","#555"); g.fillRect(250,400,100,130);
+  g.fillStyle=shade(300,300,140,"#f2f2f2","#4a4a4a"); g.beginPath(); g.ellipse(300,300,108,138,0,0,Math.PI*2); g.fill();
+  g.fillStyle=shade(300,95,60,"#888","#222"); g.beginPath(); g.ellipse(300,105,62,50,0,0,Math.PI*2); g.fill();
+  g.fillStyle="#333"; g.beginPath(); g.ellipse(300,215,112,80,0,Math.PI,0); g.fill();
+  g.fillStyle="#555"; [[258,300],[342,300]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,14,7,0,0,Math.PI*2);g.fill()});
+  g.fillStyle="#777"; g.beginPath(); g.ellipse(300,370,26,8,0,0,Math.PI*2); g.fill();
+  return c;
+}
+
+function layout(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=hero.clientWidth; H=hero.clientHeight;
+  canvas.width=W*DPR; canvas.height=H*DPR; canvas.style.width=W+"px"; canvas.style.height=H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(srcImg) buildParticles();
+}
+
+function buildParticles(){
+  const iw=srcImg.naturalWidth||srcImg.width, ih=srcImg.naturalHeight||srcImg.height;
+  const h=Math.min(H*0.86, W*1.25*ih/iw), w=h*iw/ih;
+  imgRect={x:(W-w)/2,y:H-h,w,h};
+  // sample at a resolution that gives a dense-but-fast dot field
+  const gap = W<700 ? 3 : 3.4;
+  const sw=Math.round(w/gap), sh=Math.round(h/gap);
+  const oc=document.createElement("canvas"); oc.width=sw; oc.height=sh;
+  const og=oc.getContext("2d",{willReadFrequently:true}); og.drawImage(srcImg,0,0,sw,sh);
+  let data;
+  try{ data=og.getImageData(0,0,sw,sh).data; }
+  catch(e){ console.warn("Photo can't be read from file:// — run a local server (see README). Using placeholder."); srcImg=fallbackPortrait(); return buildParticles(); }
+  // if the photo has no transparency, key out the background using the corner colour
+  let hasAlpha=false; for(let i=3;i<data.length;i+=16){ if(data[i]<250){hasAlpha=true;break;} }
+  const k=[0,(sw-1)*4].map(o=>[data[o],data[o+1],data[o+2]]);
+  const bg=[(k[0][0]+k[1][0])/2,(k[0][1]+k[1][1])/2,(k[0][2]+k[1][2])/2];
+  particles=[];
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+    const i=(y*sw+x)*4, a=data[i+3]; if(a<120) continue;
+    const r=data[i],g=data[i+1],b=data[i+2];
+    if(!hasAlpha && Math.hypot(r-bg[0],g-bg[1],b-bg[2])<38) continue;
+    const lum=(0.299*r+0.587*g+0.114*b)/255;
+    if(Math.random()>0.45+lum*0.8) continue;           // darker areas = sparser dots
+    const hx=imgRect.x+x*gap+(Math.random()-.5)*gap, hy=imgRect.y+y*gap+(Math.random()-.5)*gap;
+    particles.push({hx,hy,x:hx+(Math.random()-.5)*W*.6,y:hy+(Math.random()-.5)*H*.4+H*.2,vx:0,vy:0,
+      l:lum,s:0.6+lum*1.3,ph:Math.random()*6.28});
+  }
+  // outline glow: brighter dots at edges looks like the rim light in the video
+  for(const p of particles){ p.c=dotColor(p.l); }
+}
+function dotColor(l){
+  const t=Math.min(1,0.45+l*0.9);
+  const r=Math.round(200+55*t), g=Math.round(45+105*t*t), b=Math.round(15+45*t*t*t);
+  return `rgb(${r},${g},${b})`;
+}
+
+function frame(t){
+  ctx.clearRect(0,0,W,H);
+  intro=Math.min(1,intro+0.012);
+  const target=revealed?1:0; reveal+= (target-reveal)*0.045; if(Math.abs(target-reveal)<0.001) reveal=target;
+  const cutY=imgRect.y-20 + (imgRect.h+40)*reveal;   // above cutY: real photo; below: dots
+
+  // real photo (revealed portion)
+  if(reveal>0.001 && srcImg){
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,cutY); ctx.clip();
+    ctx.drawImage(srcImg,imgRect.x,imgRect.y,imgRect.w,imgRect.h);
+    ctx.restore();
+    // scan line
+    if(reveal<0.995){ const gr=ctx.createLinearGradient(0,cutY-30,0,cutY);gr.addColorStop(0,"rgba(255,90,40,0)");gr.addColorStop(1,"rgba(255,90,40,.55)");
+      ctx.fillStyle=gr; ctx.fillRect(imgRect.x,cutY-30,imgRect.w,30); }
+  }
+
+  const R=W<700?70:120, k=0.06, damp=0.86, time=t*0.001;
+  for(const p of particles){
+    const dx=p.x-mouse.x, dy=p.y-mouse.y, d2=dx*dx+dy*dy;
+    if(d2<R*R){ const d=Math.sqrt(d2)||1, f=(1-d/R)*6; p.vx+=dx/d*f; p.vy+=dy/d*f; }
+    const jx=Math.sin(time*1.6+p.ph)*0.35, jy=Math.cos(time*1.3+p.ph)*0.35;
+    p.vx+=(p.hx+jx-p.x)*k*(0.3+intro*0.7); p.vy+=(p.hy+jy-p.y)*k*(0.3+intro*0.7);
+    p.vx*=damp; p.vy*=damp; p.x+=p.vx; p.y+=p.vy;
+    if(p.hy<cutY && reveal>0.001) continue;      // hidden behind revealed photo
+    ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,p.s,p.s);
+  }
+  requestAnimationFrame(frame);
+}
+
+function setImage(img){ srcImg=img; buildParticles(); }
+function loadPhoto(src){
+  return new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(fallbackPortrait()); im.src=src; });
+}
+
+hero.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top;});
+hero.addEventListener("pointerleave",()=>{mouse.x=mouse.y=-9999});
+const toggle=document.getElementById("toggle"), label=document.getElementById("toggleLabel");
+toggle.addEventListener("click",()=>{ revealed=!revealed; document.body.classList.toggle("revealed",revealed); label.textContent=revealed?"Back to dots":"Reveal"; });
+window.addEventListener("resize",layout);
+
+// drag & drop a photo to preview
+let dragDepth=0;
+addEventListener("dragenter",e=>{e.preventDefault();dragDepth++;document.body.classList.add("dragging")});
+addEventListener("dragleave",()=>{if(--dragDepth<=0){dragDepth=0;document.body.classList.remove("dragging")}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dragDepth=0;document.body.classList.remove("dragging");
+  const f=e.dataTransfer.files[0]; if(!f||!f.type.startsWith("image/"))return;
+  const r=new FileReader(); r.onload=()=>loadPhoto(r.result).then(im=>{intro=0;setImage(im)}); r.readAsDataURL(f);});
+
+// ---- loader ----
+const prog=document.querySelector(".ring .prog"), count=document.getElementById("count");
+const photoReady=loadPhoto(CONFIG.photo);
+let n=0;
+const tick=setInterval(()=>{
+  n=Math.min(100,n+Math.ceil(Math.random()*4));
+  count.textContent=n; prog.style.strokeDashoffset=226*(1-n/100);
+  if(n>=100){ clearInterval(tick);
+    photoReady.then(im=>{ layout(); setImage(im); requestAnimationFrame(frame);
+      setTimeout(()=>{document.getElementById("loader").classList.add("done");document.body.classList.remove("loading")},350); });
+  }
+},45);
+
+// ---- scroll reveal ----
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
