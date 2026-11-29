@@ -6,7 +6,7 @@ The over-the-top portfolio of **Sheru Bhai**, the World's No. 1 Trillionaire: a 
 
 ![Sheru Bhai, World's No. 1](public/og-image.png)
 
-Instagram: [@sheruuubhaaai](https://www.instagram.com/sheruuubhaaai)
+**Live site: [sheru-bhai-two.vercel.app](https://sheru-bhai-two.vercel.app)** · Instagram: [@sheruuubhaaai](https://www.instagram.com/sheruuubhaaai)
 
 ## Highlights
 
