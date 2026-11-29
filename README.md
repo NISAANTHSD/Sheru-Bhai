@@ -4,7 +4,7 @@
 
 The over-the-top portfolio of **Sheru Bhai**, the World's No. 1 Trillionaire: a white lion in a white suit, drawn in thousands of glowing dots that follow your every move.
 
-![Sheru Bhai, World's No. 1](public/og-image.png)
+![Sheru Bhai, World's No. 1](public/og-image.jpg)
 
 **Live site: [sheru-bhai-two.vercel.app](https://sheru-bhai-two.vercel.app)** · Instagram: [@sheruuubhaaai](https://www.instagram.com/sheruuubhaaai)
 
@@ -43,7 +43,7 @@ Almost everything lives in [`src/config.js`](src/config.js): the name, the big h
 
 - **Portrait:** replace `public/sheru.png`. A cut-out PNG with a transparent background works best. If you change it, update `head`, `paw` and `lenses` in the config so the head turn, wave and glint line up.
 - **Share preview (WhatsApp, Instagram…):** set `VITE_SITE_URL` in [`.env`](.env) to the live address of the site, then rebuild.
-- **Tab icon and share image:** `public/favicon-*.png`, `public/apple-touch-icon.png` and `public/og-image.png`.
+- **Tab icon and share image:** `public/favicon-*.png`, `public/apple-touch-icon.png` and `public/og-image.jpg`.
 
 ## Built with
 
