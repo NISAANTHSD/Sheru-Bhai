@@ -69,7 +69,8 @@ function goldColor(l) {
 export function buildParticles(src, W, H, minBrightness = 0) {
   const iw = src.naturalWidth || src.width;
   const ih = src.naturalHeight || src.height;
-  const h = Math.min(H * 0.86, (W * 1.25 * ih) / iw);
+  // fit by height, but never wider than the screen (phones are narrow)
+  const h = Math.min(H * 0.86, (W * 0.96 * ih) / iw);
   const w = (h * iw) / ih;
   const rect = { x: (W - w) / 2, y: H - h, w, h };
 

@@ -8,6 +8,8 @@ export const CONFIG = {
   location: "HQ: Mumbai · Lives everywhere",
   title: "WORLD’S NO.1", // big word behind the portrait (font size adapts to length)
   photo: "/sheru.png", // cut-out of public/sheru-original.webp
+  // Read aloud by screen readers in place of the dot portrait.
+  portraitAlt: "Sheru Bhai, a white lion in a white suit, gold chain and aviator sunglasses, waving, drawn in glowing orange dots",
   // For photos without a transparent background: pixels darker than this (0–1) become empty space.
   minBrightness: 0.3,
   // Where the head is in the photo, as fractions of the image (0–1). Only this part turns toward the mouse;

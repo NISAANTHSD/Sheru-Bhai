@@ -42,6 +42,7 @@ export default function ParticlePortrait({ photo, revealed, started }) {
     let yaw = 0, pitch = 0; // current (smoothed) head angles
     let peek = 0, peekUntil = 0, peekReadyAt = 0; // sunglasses peek state
     const mouse = { x: -9999, y: -9999, active: false };
+    let running = false, visible = true; // the loop pauses while the hero is scrolled out of view
 
     // Only the head turns: dots inside the head ellipse get depth and full rotation,
     // fading to zero through the neck so the body stays still.
@@ -260,8 +261,15 @@ export default function ParticlePortrait({ photo, revealed, started }) {
 
       // Ease the head toward the cursor (or back to centre when the cursor leaves).
       const clamp = (v) => Math.max(-1, Math.min(1, v));
-      const tYaw = mouse.active ? clamp((mouse.x - pivot.x) / (W * 0.45)) * MAX_YAW : 0;
-      const tPitch = mouse.active ? clamp((mouse.y - pivot.y) / (H * 0.5)) * MAX_PITCH : 0;
+      // With no cursor or finger on the hero (always the case on phones until touched),
+      // he slowly looks around on his own so the head turn is still visible.
+      const idle = !mouse.active && intro >= 1 && !reducedMotion();
+      const tYaw = mouse.active
+        ? clamp((mouse.x - pivot.x) / (W * 0.45)) * MAX_YAW
+        : idle ? Math.sin(now * 0.45) * MAX_YAW * 0.55 : 0;
+      const tPitch = mouse.active
+        ? clamp((mouse.y - pivot.y) / (H * 0.5)) * MAX_PITCH
+        : idle ? Math.sin(now * 0.31 + 1) * MAX_PITCH * 0.4 : 0;
       yaw += (tYaw - yaw) * 0.07;
       pitch += (tPitch - pitch) * 0.07;
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -405,6 +413,12 @@ export default function ParticlePortrait({ photo, revealed, started }) {
         const g = (time % GLINT_EVERY) / GLINT_FOR;
         if (g < 1) drawGlint(g, cy, sy, cp, sp, reveal > 0.5);
       }
+      if (visible) raf = requestAnimationFrame(frame);
+      else running = false;
+    };
+    const start = () => {
+      if (running) return;
+      running = true;
       raf = requestAnimationFrame(frame);
     };
 
@@ -419,21 +433,46 @@ export default function ParticlePortrait({ photo, revealed, started }) {
       mouse.x = mouse.y = -9999;
       mouse.active = false;
     };
+    // Touch: a finger on the hero acts like the cursor (tap the face to make him peek);
+    // lifting it hands the head back to the idle look-around.
+    const onDown = (e) => { if (e.pointerType !== "mouse") onMove(e); };
+    const onUp = (e) => { if (e.pointerType !== "mouse") onLeave(); };
 
     layout();
-    raf = requestAnimationFrame(frame);
+    start();
     parent.addEventListener("pointermove", onMove);
     parent.addEventListener("pointerleave", onLeave);
+    parent.addEventListener("pointerdown", onDown);
+    parent.addEventListener("pointerup", onUp);
+    parent.addEventListener("pointercancel", onUp);
     const ro = new ResizeObserver(layout);
     ro.observe(parent);
+    // Save battery: stop drawing while the hero is off screen.
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) start();
+    });
+    io.observe(parent);
 
     return () => {
       cancelAnimationFrame(raf);
+      running = false;
       ro.disconnect();
+      io.disconnect();
       parent.removeEventListener("pointermove", onMove);
       parent.removeEventListener("pointerleave", onLeave);
+      parent.removeEventListener("pointerdown", onDown);
+      parent.removeEventListener("pointerup", onUp);
+      parent.removeEventListener("pointercancel", onUp);
     };
   }, [photo]);
 
-  return <canvas ref={canvasRef} className={`stage${revealed ? " is-revealed" : ""}`} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`stage${revealed ? " is-revealed" : ""}`}
+      role="img"
+      aria-label={CONFIG.portraitAlt || `Portrait of ${CONFIG.name}`}
+    />
+  );
 }

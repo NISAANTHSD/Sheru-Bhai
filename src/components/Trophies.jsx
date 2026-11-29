@@ -44,6 +44,14 @@ function TiltCard({ t }) {
       el.classList.add("is-tilting");
     });
   };
+  // Phones have no hover: a tap gives the card a quick 3D wobble instead.
+  const onDown = (e) => {
+    if (e.pointerType === "mouse") return;
+    const el = ref.current;
+    el.classList.remove("is-tapped");
+    void el.offsetWidth; // restart the animation on repeated taps
+    el.classList.add("is-tapped");
+  };
   const onLeave = () => {
     cancelAnimationFrame(raf.current);
     const el = ref.current;
@@ -53,7 +61,7 @@ function TiltCard({ t }) {
   };
 
   return (
-    <div className="trophy" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div className="trophy" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} onPointerDown={onDown}>
       <div className="trophy-inner">
         <svg className="trophy-icon" viewBox="0 0 64 64" aria-hidden="true" fill="url(#trophy-gold)">
           {ICONS[t.icon] || ICONS.cup}
